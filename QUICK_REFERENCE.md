@@ -3,8 +3,8 @@
 ## Installation & Setup
 
 ```bash
-# Install the package
-pip install -e .
+# Install or upgrade the package
+pip install --upgrade fda-toolkit
 
 # Import the toolkit
 import fda_toolkit as ftk
@@ -61,23 +61,45 @@ print(all_funcs.data[['level', 'module', 'function', 'detail']])
 
 ### Column Cleaning
 ```python
-from fda_toolkit.core.columns import clean_column_headers
+from fda_toolkit import core
 
-df = clean_column_headers(df)  # 'Name ' → 'name'
+df = core.clean_column_headers(df)  # 'Name ' -> 'name'
+df = core.drop_empty_columns(df)
+df = core.drop_constant_columns(df)
+df = core.drop_sparse_columns(df, threshold=0.90)
+
+groups = core.classify_columns(df)
+numerical = groups['numerical']
+categorical = groups['categorical']
+```
+
+### Row Cleaning
+```python
+df = core.drop_empty_rows(df)
+df = core.drop_sparse_rows(df, threshold=0.75)
+df = core.drop_missing_required(df, ['transaction_id', 'amount'])
+df = core.remove_repeated_headers(df)
+df = core.remove_summary_rows(df)
 ```
 
 ### Type Conversion
 ```python
 from fda_toolkit.core.types import clean_numeric_column
 
-df['amount'] = clean_numeric_column(df['amount'])  # '$1,234.56' → 1234.56
+df['amount'] = clean_numeric_column(df['amount'])  # '$1,234.56' -> 1234.56
+
+df = ftk.convert_date_columns(
+    df,
+    ['invoice_date', 'payment_date'],
+    errors='coerce'
+)
 ```
 
 ### Handle Missing Values
 ```python
 from fda_toolkit.core.missing import coerce_empty_to_nan, fill_missing
 
-df = coerce_empty_to_nan(df)  # 'na' → NaN
+df = coerce_empty_to_nan(df)  # 'na' -> NaN
 df = fill_missing(df, strategy='mean')  # Fill with column mean
 ```
 
@@ -104,7 +126,7 @@ df['amount'] = parse_currency(df['amount'])  # Parse currencies
 
 from fda_toolkit.finance.entities import strip_legal_suffixes
 
-df['vendor'] = strip_legal_suffixes(df['vendor'])  # 'ACME Ltd' → 'ACME'
+df['vendor'] = strip_legal_suffixes(df['vendor'])  # 'ACME Ltd' -> 'ACME'
 ```
 
 ### Validate Data
@@ -139,57 +161,56 @@ ftk.export_validation_report(report_dict, 'validation.json')
 
 ---
 
-## Function Categories
+## Function Levels
 
-| Category | Count | Purpose |
-|----------|-------|---------|
-| **Column Management** | 2 | Header cleaning & deduplication |
-| **Data Quality** | 8 | Duplicates, missing values |
-| **Outlier Detection** | 6 | Statistical outlier methods |
-| **Type Conversion** | 4 | Numeric, date, boolean parsing |
-| **Text Processing** | 3 | Text & categorical cleaning |
-| **Feature Engineering** | 7 | Date & categorical features |
-| **Finance** | 11 | Currency, entities, validation |
-| **Validation** | 8 | Schema, ranges, integrity |
-| **Input/Output** | 5 | Safe read/write operations |
-| **Reporting** | 10 | Profiling, snapshots, info |
-| **Utilities** | 3 | Memory, security, logging |
+| Level | Count | Purpose |
+|-------|-------|---------|
+| **core** | 40 | Column and row cleaning, types, duplicates, missing values, and outliers |
+| **features** | 7 | Date and categorical feature engineering |
+| **finance** | 11 | Currency parsing, entities, and financial rules |
+| **validation** | 9 | Schema, ranges, and integrity checks |
+| **reporting** | 10 | Profiling, snapshots, deltas, and discovery |
+| **input_output** | 5 | Safe reading and writing |
+| **pipelines** | 2 | Ready-made cleaning workflows |
+| **utils** | 3 | Memory optimization and data security |
+| **Total registered functions** | **87** | Complete public function registry |
 
 ---
 
 ## Module Mapping
 
 ```
-Quick Start                     → ftk.quick_clean()
-                                → ftk.quick_check()
+Quick Start                     -> ftk.quick_clean()
+                                -> ftk.quick_check()
 
-Column Cleaning                 → ftk.core.columns
-Type Conversion                 → ftk.core.types
-Duplicate Handling              → ftk.core.duplicates
-Missing Values                  → ftk.core.missing
-Outlier Detection               → ftk.core.outliers
-Text Processing                 → ftk.core.text
+Column Cleaning                 -> ftk.core.columns
+Row Cleaning                    -> ftk.core.rows
+Type Conversion                 -> ftk.core.types
+Duplicate Handling              -> ftk.core.duplicates
+Missing Values                  -> ftk.core.missing
+Outlier Detection               -> ftk.core.outliers
+Text Processing                 -> ftk.core.text
 
-Date Features                   → ftk.features.datetime
-Categorical Features            → ftk.features.categorical
+Date Features                   -> ftk.features.datetime
+Categorical Features            -> ftk.features.categorical
 
-Currency Parsing                → ftk.finance.parsing
-Entity Standardization          → ftk.finance.entities
-Financial Validation            → ftk.finance.rules
+Currency Parsing                -> ftk.finance.parsing
+Entity Standardization          -> ftk.finance.entities
+Financial Validation            -> ftk.finance.rules
 
-Data Reading                    → ftk.io.readers
-Data Writing                    → ftk.io.writers
+Data Reading                    -> ftk.io.readers
+Data Writing                    -> ftk.io.writers
 
-Schema Validation               → ftk.validation.schema
-Range Validation                → ftk.validation.ranges
-Integrity Checks                → ftk.validation.integrity
+Schema Validation               -> ftk.validation.schema
+Range Validation                -> ftk.validation.ranges
+Integrity Checks                -> ftk.validation.integrity
 
-Data Profiling                  → ftk.reporting.profiling
-Change Tracking                 → ftk.reporting.delta
+Data Profiling                  -> ftk.reporting.profiling
+Change Tracking                 -> ftk.reporting.delta
 
-Audit Logging                   → ftk.utils.logging
-Data Security                   → ftk.utils.security
-Memory Optimization             → ftk.utils.types
+Audit Logging                   -> ftk.utils.logging
+Data Security                   -> ftk.utils.security
+Memory Optimization             -> ftk.utils.types
 ```
 
 ---
@@ -199,7 +220,7 @@ Memory Optimization             → ftk.utils.types
 ```python
 from fda_toolkit.utils.logging import get_global_audit_log
 
-# All operations are automatically logged
+# Inspect operations that call the audit-log helper
 log = get_global_audit_log()
 
 # Export audit trail
@@ -250,7 +271,7 @@ profile = ftk.profile_report(df)
 ftk.export_parquet(df, 'clean_transactions.parquet')
 ftk.export_validation_report(profile, 'data_profile.json')
 
-print("✅ Pipeline complete!")
+print("Pipeline complete.")
 ```
 
 ---
@@ -320,7 +341,7 @@ def test_clean_headers():
 
 if __name__ == '__main__':
     test_clean_headers()
-    print("✅ Test passed!")
+    print("Test passed.")
 ```
 
 ---
@@ -375,4 +396,5 @@ import fda_toolkit
 print(fda_toolkit.__version__)  # If defined in __init__.py
 ```
 
-Happy data cleaning! 🚀
+For detailed behavior and parameter guidance, see
+[`docs/function_reference.md`](docs/function_reference.md).

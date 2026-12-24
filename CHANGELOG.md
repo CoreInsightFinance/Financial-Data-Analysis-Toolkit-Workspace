@@ -5,6 +5,13 @@ All notable changes to the FDA Toolkit project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-24
+
+### Fixed
+- Reconciled the documented function inventory with 87 registered and exported functions
+- Clarified package-level counts and utility-module distinctions
+- Corrected Python support and audit-logging descriptions in project documentation
+
 ## [0.4.1] - 2026-09-04
 
 ### Fixed

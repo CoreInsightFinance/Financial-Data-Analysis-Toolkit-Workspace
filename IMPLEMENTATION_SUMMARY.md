@@ -4,12 +4,12 @@
 
 All module files have been implemented following the professional, production-ready template pattern. Every function is:
 
-- ✅ **Self-documenting** with comprehensive docstrings
-- ✅ **Registered dynamically** via `@register_function` decorator
-- ✅ **Type-hinted** for IDE support
-- ✅ **Audit-logged** for compliance tracking
-- ✅ **Error-handled** with meaningful exceptions
-- ✅ **Tested-ready** with clear examples in docstrings
+- **Self-documenting** with comprehensive docstrings
+- **Registered dynamically** via `@register_function` decorator
+- **Type-hinted** for IDE support
+- **Audit infrastructure** for compliance tracking
+- **Error-handled** with meaningful exceptions
+- **Tested-ready** with clear examples in docstrings
 
 ---
 
@@ -20,14 +20,15 @@ Fundamental data cleaning operations.
 
 | File | Functions | Purpose |
 |------|-----------|---------|
-| `columns.py` | `clean_column_headers`, `make_unique_columns` | Header standardization & deduplication |
-| `types.py` | `convert_data_types`, `clean_numeric_column`, `clean_boolean_column`, `clean_date_column` | Type conversion & parsing |
+| `columns.py` | 12 column cleaning, selection, reshaping, and classification functions | Column management |
+| `types.py` | `convert_data_types`, `clean_numeric_column`, `clean_boolean_column`, `clean_date_column`, `convert_date_columns` | Type conversion & parsing |
 | `duplicates.py` | `find_duplicates`, `deduplicate_by_priority`, `remove_duplicates` | Duplicate detection & removal |
 | `missing.py` | `coerce_empty_to_nan`, `fill_missing` | Missing value handling |
 | `outliers.py` | `detect_outliers_iqr`, `remove_outliers_iqr`, `remove_outliers_zscore`, `flag_outliers`, `cap_outliers`, `winsorize_outliers` | Outlier detection & handling |
 | `text.py` | `clean_text_column`, `standardize_text_values`, `clean_categorical_column` | Text normalization |
+| `rows.py` | 9 missing, structural, conditional, date, and numeric row filters | Row cleaning |
 
-**Total: 17 functions**
+**Total: 40 functions**
 
 ---
 
@@ -109,11 +110,12 @@ Helper functions and infrastructure.
 
 | File | Functions | Purpose |
 |------|-----------|---------|
-| `logging.py` | `AuditLog`, `audit_log`, `get_global_audit_log` | Audit trail tracking |
+| `logging.py` | `AuditEvent`, `AuditLog`, `audit_log`, `get_global_audit_log`, `reset_audit_log` | Audit trail tracking |
 | `security.py` | `mask_sensitive_fields`, `anonymize_identifiers` | Data security |
 | `types.py` | `optimize_dtypes` | Memory optimization |
 
-**Total: 6 functions + classes**
+**Registered public functions: 3** (`mask_sensitive_fields`, `anonymize_identifiers`, `optimize_dtypes`).
+The logging module contains 2 infrastructure classes and 3 helper functions, which are not registered as toolkit levels.
 
 ---
 
@@ -121,15 +123,15 @@ Helper functions and infrastructure.
 
 | Module | Count |
 |--------|-------|
-| Core | 17 |
+| Core | 40 |
 | Features | 7 |
 | Finance | 11 |
 | IO | 5 |
 | Validation | 9 |
 | Pipelines | 2 |
 | Reporting | 10 |
-| Utilities | 6 |
-| **TOTAL** | **67** |
+| Utilities | 3 |
+| **TOTAL** | **87** |
 
 ---
 
@@ -200,8 +202,8 @@ ftk.export_parquet(df, 'output.parquet')
 funcs = ftk.info()
 print(funcs)
 
-# Filter by category
-finance_funcs = ftk.info(category='Finance')
+# Filter by level
+finance_funcs = ftk.info('finance')
 ```
 
 ### 3. Use Finance Pipeline
@@ -219,44 +221,44 @@ df = ftk.quick_clean_finance(
 from fda_toolkit.utils.logging import get_global_audit_log
 
 log = get_global_audit_log()
-print(log.to_list())  # All operations recorded
+print(log.to_list())  # Operations that call audit_log() are recorded
 ```
 
 ---
 
 ## Key Design Features
 
-### ✅ **Dynamic Registry**
+### **Dynamic Registry**
 - Functions self-register via decorator
-- No manual `__all__` updates needed
+- Registered functions appear automatically in `info()`
 - New functions appear automatically in `info()`
 
-### ✅ **Audit Trail**
-- Every function logs its operation
-- Timestamp and details recorded automatically
+### **Audit Trail**
+- Registered operations can record their operation through `audit_log()`
+- Timestamp and details are available through `AuditLog`
 - Export as JSON for compliance
 
-### ✅ **Type Safety**
+### **Type Safety**
 - Full type hints on all parameters and returns
 - IDE autocomplete support
 - Mypy-compatible
 
-### ✅ **Error Handling**
+### **Error Handling**
 - Clear error messages
 - Specific exception types (TypeError, ValueError, etc.)
 - Input validation on all public functions
 
-### ✅ **Documentation**
+### **Documentation**
 - Every function has docstring
 - Examples in docstring (doctest compatible)
 - Cross-module consistency
 
-### ✅ **Memory Efficiency**
+### **Memory Efficiency**
 - `copy` parameter on most functions (default True for safety)
 - Optional chunked processing for large files
 - Memory profiling available
 
-### ✅ **Pandas Best Practices**
+### **Pandas Best Practices**
 - Returns new DataFrames by default
 - Never modifies input unless explicitly requested
 - Works with all pandas dtypes
@@ -284,7 +286,7 @@ def test_clean_column_headers_duplicates():
 if __name__ == '__main__':
     test_clean_column_headers_basic()
     test_clean_column_headers_duplicates()
-    print("✅ All tests pass!")
+print("All tests pass.")
 ```
 
 ---
@@ -321,50 +323,52 @@ fda_toolkit/
 ├── __init__.py                 # Public API (pandas-like)
 ├── registry.py                 # @register_function decorator
 ├── core/
-│   ├── columns.py              # ✅ 2 functions
-│   ├── types.py                # ✅ 4 functions
-│   ├── duplicates.py           # ✅ 3 functions
-│   ├── missing.py              # ✅ 2 functions
-│   ├── outliers.py             # ✅ 6 functions
-│   └── text.py                 # ✅ 3 functions
+│   ├── columns.py              # 12 functions
+│   ├── types.py                # 5 functions
+│   ├── duplicates.py           #  3 functions
+│   ├── missing.py              #  2 functions
+│   ├── outliers.py             #  6 functions
+│   ├── text.py                 #  3 functions
+│   └── rows.py                 #  9 functions
 ├── features/
-│   ├── categorical.py          # ✅ 3 functions
-│   └── datetime.py             # ✅ 4 functions
+│   ├── categorical.py          #  3 functions
+│   └── datetime.py             #  4 functions
 ├── finance/
-│   ├── parsing.py              # ✅ 3 functions
-│   ├── rules.py                # ✅ 5 functions
-│   └── entities.py             # ✅ 3 functions
+│   ├── parsing.py              #  3 functions
+│   ├── rules.py                #  5 functions
+│   └── entities.py             #  3 functions
 ├── io/
-│   ├── readers.py              # ✅ 3 functions
-│   └── writers.py              # ✅ 2 functions
+│   ├── readers.py              #  3 functions
+│   └── writers.py              #  2 functions
 ├── validation/
-│   ├── schema.py               # ✅ 3 functions
-│   ├── ranges.py               # ✅ 1 function
-│   └── integrity.py            # ✅ 5 functions
+│   ├── schema.py               #  3 functions
+│   ├── ranges.py               #  1 function
+│   ├── integrity.py            #  5 functions
+│   └── business_rules.py       #  1 unregistered placeholder
 ├── pipelines/
-│   └── quick_clean.py          # ✅ 2 functions
+│   └── quick_clean.py          #  2 functions
 ├── reporting/
-│   ├── profiling.py            # ✅ 7 functions
-│   └── delta.py                # ✅ 3 functions
+│   ├── profiling.py            #  7 functions
+│   └── delta.py                #  3 functions
 └── utils/
-    ├── logging.py              # ✅ Audit infrastructure
-    ├── security.py             # ✅ 2 functions
-    └── types.py                # ✅ 1 function
+    ├── logging.py              #  Audit infrastructure
+    ├── security.py             #  2 functions
+    └── types.py                #  1 function
 ```
 
 ---
 
 ## Summary
 
-✅ **67 production-ready functions**
-✅ **8 cohesive modules**  
-✅ **Professional pandas-like API**  
-✅ **Dynamic function discovery**  
-✅ **Comprehensive audit trail**  
-✅ **Type hints throughout**  
-✅ **Clear error handling**  
-✅ **Docstring examples**  
-✅ **Memory-aware options**  
-✅ **Enterprise-grade structure**
+- **87 production-ready functions**
+- **8 cohesive modules**
+- **Professional pandas-like API**
+- **Dynamic function discovery**
+- **Built-in audit-trail infrastructure**
+- **Type hints throughout**
+- **Clear error handling**
+- **Docstring examples**
+- **Memory-aware options**
+- **Consistent package structure**
 
-Your FDA Toolkit is ready for real-world data challenges! 🚀
+FDA Toolkit is structured for repeatable data-cleaning and validation workflows.

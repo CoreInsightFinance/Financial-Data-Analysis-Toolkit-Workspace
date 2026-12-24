@@ -6,7 +6,7 @@ This project was motivated by the amount of time finance work loses to preparing
 
 > **How can the routine preparation of financial data be made repeatable, checkable and auditable, so that the cleaned dataset can be reconciled back to its source?**
 
-**What the toolkit provides:** 87 registered functions across eight levels, covering column and row cleaning, type conversion, duplicates, outliers, finance specific parsing and rules, validation, profiling, snapshot comparison, safe file input and output, and two ready made cleaning pipelines. Version 0.4.1 is published on the [Python Package Index](https://pypi.org/project/fda-toolkit/).
+**What the toolkit provides:** 87 registered functions across eight levels, covering column and row cleaning, type conversion, duplicates, outliers, finance specific parsing and rules, validation, profiling, snapshot comparison, safe file input and output, and two ready made cleaning pipelines. Version 0.4.2 is published on the [Python Package Index](https://pypi.org/project/fda-toolkit/).
 
 **How I built it:** Each function is a small, typed operation on a pandas `DataFrame` or `Series` that returns a new object by default. Functions register themselves in a central registry, which is how `info()` produces a live function reference. Most functions also write an event to an in memory audit log so that a cleaning run can be reviewed afterwards.
 
@@ -65,7 +65,7 @@ pip install --upgrade fda-toolkit
 
 ```python
 import fda_toolkit as ftk
-print(ftk.__version__)  # 0.4.1
+print(ftk.__version__)  # 0.4.2
 ```
 
 ## Quick start
@@ -254,7 +254,7 @@ The tests do not yet cover the finance, validation, pipeline or input and output
 
 ## Known limitations
 
-These were found while checking this document against the code. They describe the package as it stands at version 0.4.1.
+These were found while checking this document against the code. They describe the package as it stands at version 0.4.2.
 
 | Area | Behaviour | Workaround |
 | --- | --- | --- |
@@ -272,7 +272,7 @@ These were found while checking this document against the code. They describe th
 
 | Resource | Contents |
 | --- | --- |
-| [Changelog](CHANGELOG.md) | Release history from 0.2.8 to 0.4.1 |
+| [Changelog](CHANGELOG.md) | Release history from 0.2.8 to 0.4.2 |
 | [Quick reference](QUICK_REFERENCE.md) | Short usage patterns |
 | [Examples](examples/) | Example scripts |
 | `ftk.info()` | The authoritative, always current function list |
