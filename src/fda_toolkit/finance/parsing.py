@@ -16,6 +16,26 @@ from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
 
 
+def _amounts_to_numeric(
+    s: pd.Series, currency_symbols: tuple[str, ...], thousands: str, decimal: str
+) -> pd.Series:
+    """Convert amount text to numbers, reading brackets as negative."""
+    text = s.astype(str)
+    for symbol in currency_symbols:
+        text = text.str.replace(symbol, "", regex=False)
+    text = text.str.strip()
+
+    # Symbols go first, so "(£200)" and "£(200)" are both seen as bracketed.
+    bracketed = text.str.fullmatch(r"\(.*\)", na=False).astype(bool)
+    text = text.where(~bracketed, "-" + text.str.slice(1, -1).str.strip())
+    # "-£ 200" leaves a gap after the minus sign, which pandas cannot read.
+    text = text.str.replace(r"^-\s+", "-", regex=True)
+
+    text = text.str.replace(thousands, "", regex=False)
+    text = text.str.replace(decimal, ".", regex=False)
+    return pd.to_numeric(text, errors="coerce")
+
+
 @register_function(
     name="parse_currency",
     category="Finance",
@@ -30,8 +50,8 @@ def parse_currency(
     """
     Parse currency strings into numeric values.
 
-    Removes currency symbols, handles thousands separators,
-    and converts to numeric type.
+    Removes currency symbols, handles thousands separators, reads
+    bracketed amounts as negative, and converts to numeric type.
 
     Args:
         s (pd.Series): Input currency string Series
@@ -46,25 +66,15 @@ def parse_currency(
         TypeError: If Series is not object/string dtype
 
     Example:
-        >>> s = pd.Series(['$1,234.56', '€5,678.90'])
+        >>> s = pd.Series(['$1,234.56', '(€5,678.90)'])
         >>> parse_currency(s).tolist()
-        [1234.56, 5678.9]
+        [1234.56, -5678.9]
     """
-    if s.dtype != "object":
+    # pandas 3 stores text as a string type rather than object, so accept both.
+    if not (pd.api.types.is_object_dtype(s) or pd.api.types.is_string_dtype(s)):
         raise TypeError("Series must be object/string dtype")
 
-    s = s.copy().astype(str)
-
-    # Remove currency symbols
-    for symbol in currency_symbols:
-        s = s.str.replace(symbol, "", regex=False)
-
-    # Remove thousands separator and normalize decimal
-    s = s.str.replace(thousands, "", regex=False)
-    s = s.str.replace(decimal, ".", regex=False)
-
-    # Convert to numeric
-    s = pd.to_numeric(s, errors="coerce")
+    s = _amounts_to_numeric(s, currency_symbols, thousands, decimal)
 
     audit_log("parse_currency", before=None, after=s)
     return s
@@ -128,32 +138,38 @@ def parse_percentage(
     category="Finance",
     module="finance.parsing",
 )
-def clean_accounting_negative(s: pd.Series) -> pd.Series:
+def clean_accounting_negative(
+    s: pd.Series,
+    currency_symbols: tuple[str, ...] = ("£", "$", "€", "₦"),
+    thousands: str = ",",
+    decimal: str = ".",
+) -> pd.Series:
     """
     Convert accounting negatives such as (123.45) into -123.45.
 
     Handles the accounting convention where negative numbers are
-    enclosed in parentheses.
+    enclosed in parentheses, with or without currency symbols and
+    thousands separators.
 
     Args:
         s (pd.Series): Input string or numeric Series
+        currency_symbols (tuple): Symbols to remove. Default: common currencies
+        thousands (str): Thousands separator. Default: ","
+        decimal (str): Decimal separator. Default: "."
 
     Returns:
         pd.Series: Numeric Series with negatives properly signed
 
     Example:
-        >>> s = pd.Series(['(123.45)', '456.78', '(10)'])
+        >>> s = pd.Series(['(1,250.50)', '£456.78', '(10)'])
         >>> clean_accounting_negative(s).tolist()
-        [-123.45, 456.78, -10.0]
+        [-1250.5, 456.78, -10.0]
     """
-    s = s.copy().astype(str)
-
-    # Find values in parentheses
-    in_parens = s.str.contains(r"^\(.*\)$", regex=True)
-
-    # Remove parentheses and convert to numeric
-    s = s.str.replace(r"^\((.+)\)$", "-\\1", regex=True)
-    s = pd.to_numeric(s, errors="coerce")
+    if pd.api.types.is_numeric_dtype(s):
+        # Already numeric: turning it into text could misread the separators.
+        s = s.copy()
+    else:
+        s = _amounts_to_numeric(s, currency_symbols, thousands, decimal)
 
     audit_log("clean_accounting_negative", before=None, after=s)
     return s
