@@ -1,6 +1,6 @@
 # FDA Toolkit function reference
 
-FDA Toolkit 0.5.0 provides 91 registered functions across eight levels. Import
+FDA Toolkit 0.5.1 provides 91 registered functions across eight levels. Import
 the package as `fda` for top-level access, or import `core` to group cleaning
 operations together.
 
