@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fda-toolkit"
-version = "0.5.0"
+version = "0.5.1"
 description = "Financial Data Analysis toolkit — 91 production-ready Python functions for cleaning, validating & analyzing financial data with audit trails."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -6,13 +6,13 @@ This project was motivated by the amount of time finance work loses to preparing
 
 > **How can the routine preparation of financial data be made repeatable, checkable and auditable, so that the cleaned dataset can be reconciled back to its source?**
 
-**What the toolkit provides:** 91 registered functions across eight levels, covering column and row cleaning, type conversion, duplicates, outliers, finance specific parsing and rules, validation, profiling, snapshot comparison, safe file input and output, and two ready made cleaning pipelines. Version 0.5.0 is published on the [Python Package Index](https://pypi.org/project/fda-toolkit/).
+**What the toolkit provides:** 91 registered functions across eight levels, covering column and row cleaning, type conversion, duplicates, outliers, finance specific parsing and rules, validation, profiling, snapshot comparison, safe file input and output, and two ready made cleaning pipelines. Version 0.5.1 is published on the [Python Package Index](https://pypi.org/project/fda-toolkit/).
 
 **How I built it:** Each function is a small, typed operation on a pandas `DataFrame` or `Series` that returns a new object by default. Functions register themselves in a central registry, which is how `info()` produces a live function reference. Most functions also write an event to an in memory audit log so that a cleaning run can be reviewed afterwards.
 
 **Why it matters:** Financial data is only useful if the person using it can show what changed between the source file and the analysis. The reconciliation and snapshot functions exist to answer that question with totals and row counts, not assertion.
 
-**Basis and limitations:** The behaviour described in this document is based on version 0.5.0, with all 84 repository tests passing on pandas 2.0.3, 2.3.3 and 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations). The package is classified as Beta.
+**Basis and limitations:** The behaviour described in this document is based on version 0.5.1, with all 84 repository tests passing on pandas 2.0.3, 2.3.3 and 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations). The package is classified as Beta.
 
 ## Package at a glance
 
@@ -51,7 +51,7 @@ pip install -e ".[dev]"
 | Requirement | Version | Notes |
 | --- | --- | --- |
 | Python | 3.10 or later | Declared in `pyproject.toml`; classifiers list 3.10, 3.11 and 3.12 |
-| pandas | 2.0 or later | With version 0.5.0 and pandas 3, see [Known limitations](#known-limitations) |
+| pandas | 2.0 or later | Tested on 2.0.3, 2.3.3 and 3.1.2 |
 | numpy | 1.24 or later | |
 | jinja2 | 3.1 or later | Required for the styled table returned by `info()` |
 | pyarrow | Optional | Required only by `export_parquet()` |
@@ -65,7 +65,7 @@ pip install --upgrade fda-toolkit
 
 ```python
 import fda_toolkit as ftk
-print(ftk.__version__)  # 0.5.0
+print(ftk.__version__)  # 0.5.1
 ```
 
 ## Quick start
@@ -287,11 +287,11 @@ The tests do not yet cover the validation or input and output modules, and cover
 
 ## Known limitations
 
-These were found while checking this document against the code. They describe the package as it stands at version 0.5.0.
+These were found while checking this document against the code. They describe the package as it stands at version 0.5.1.
 
 | Area | Behaviour | Workaround |
 | --- | --- | --- |
-| pandas 3 | In version 0.5.0 and earlier, ten text functions, including `parse_percentage()` and `clean_text_column()`, reject pandas 3 text columns. This is fixed in the source and will be in the next release; the [changelog](CHANGELOG.md) lists all ten. `optimize_dtypes()` runs but leaves pandas 3 text columns unchanged. | On 0.5.0, convert the column first with `.astype("object")` |
+| Memory optimisation with pandas 3 | `optimize_dtypes()` runs but leaves pandas 3 text columns unchanged, so it saves less memory. | Convert repeated text with `.astype("category")` |
 | Balanced entries | `check_balanced_entries()` raises an error when `group_cols` is supplied. The row level check works. | Group the data yourself and call the function on each group |
 | Primary key in pipeline | `quick_clean_finance()` logs a failed primary key check to the audit log instead of raising, although its docstring says it raises. | Call `assert_primary_key()` directly after the pipeline |
 | Encoding detection | `read_csv_safely()` passes `encoding` straight to pandas, so no automatic detection takes place. | Supply `encoding="latin-1"` or similar for non UTF-8 files |
@@ -303,7 +303,7 @@ These were found while checking this document against the code. They describe th
 
 | Resource | Contents |
 | --- | --- |
-| [Changelog](CHANGELOG.md) | Release history from 0.2.8 to 0.5.0 |
+| [Changelog](CHANGELOG.md) | Release history from 0.2.8 to 0.5.1 |
 | [Quick reference](QUICK_REFERENCE.md) | Short usage patterns |
 | [Examples](examples/) | Example scripts |
 | `ftk.info()` | The authoritative, always current function list |
