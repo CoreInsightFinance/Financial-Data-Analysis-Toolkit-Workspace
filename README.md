@@ -161,9 +161,7 @@ Functions can be called from the top level (`ftk.parse_currency`) or from their 
 
 ## Function overview
 
-![Modular architecture of the fda_toolkit package showing the eight functional levels with their function counts, the central function registry of 87 registered functions, and the info function with the audit log](https://raw.githubusercontent.com/CoreInsightFinance/Financial-Data-Analysis-Toolkit-Workspace/main/assets/fda-toolkit-modular-architecture.png)
-
-The diagram was drawn for version 0.4.2. Version 0.5.0 adds four functions to `core`, which brings that level to 44 and the total to 91.
+![Modular architecture of the fda_toolkit package showing the eight functional levels with their function counts, the central function registry of 91 registered functions, and the info function with the audit log](https://raw.githubusercontent.com/CoreInsightFinance/Financial-Data-Analysis-Toolkit-Workspace/main/assets/fda-toolkit-modular-architecture.png)
 
 The table under [Package at a glance](#package-at-a-glance) gives the size of each level. This section describes what each level is for and names a few representative functions. The complete, always current list, with a one line description of every function, is available from `ftk.info()`.
 
