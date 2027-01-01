@@ -58,7 +58,8 @@ def coerce_empty_to_nan(
     placeholders_lower = set(str(p).lower().strip() for p in placeholders)
 
     for col in df.columns:
-        if df[col].dtype == "object":
+        # pandas 3 stores text as a string type rather than object, so check for both.
+        if pd.api.types.is_object_dtype(df[col]) or pd.api.types.is_string_dtype(df[col]):
             mask = df[col].astype(str).str.lower().str.strip().isin(placeholders_lower)
             df.loc[mask, col] = np.nan
 
@@ -121,9 +122,9 @@ def fill_missing(
     if strategy == "constant":
         df[cols_to_fill] = df[cols_to_fill].fillna(value)
     elif strategy == "ffill":
-        df[cols_to_fill] = df[cols_to_fill].fillna(method="ffill")
+        df[cols_to_fill] = df[cols_to_fill].ffill()
     elif strategy == "bfill":
-        df[cols_to_fill] = df[cols_to_fill].fillna(method="bfill")
+        df[cols_to_fill] = df[cols_to_fill].bfill()
     elif strategy == "mean":
         for col in cols_to_fill:
             if pd.api.types.is_numeric_dtype(df[col]):

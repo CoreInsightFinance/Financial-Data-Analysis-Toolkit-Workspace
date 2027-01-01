@@ -1,0 +1,3 @@
+# Python cache files, recreated automatically on every run
+__pycache__/
+*.py[cod]
