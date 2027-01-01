@@ -98,3 +98,16 @@ def test_validate_category_set_flags_unknown_and_missing(dtype: str | None) -> N
 def test_text_functions_still_reject_numbers(function) -> None:
     with pytest.raises(TypeError, match="object/string"):
         function(pd.Series([1, 2]))
+
+
+@pytest.mark.parametrize("dtype", DTYPES)
+@pytest.mark.parametrize("function", [fda.standardize_entity_names, fda.standardize_text_values])
+def test_mapping_functions_keep_the_case_of_unmapped_values(function, dtype: str | None) -> None:
+    series = pd.Series(["ACME Inc", "acme inc", "Smith Ltd", None], dtype=dtype)
+
+    result = function(series, {"Acme Inc": "Acme"})
+    exact = function(series, {"ACME Inc": "Acme"}, case_insensitive=False)
+
+    assert result.iloc[:3].tolist() == ["Acme", "Acme", "Smith Ltd"]
+    assert exact.iloc[:3].tolist() == ["Acme", "acme inc", "Smith Ltd"]
+    assert pd.isna(result.iloc[3]) and pd.isna(exact.iloc[3])

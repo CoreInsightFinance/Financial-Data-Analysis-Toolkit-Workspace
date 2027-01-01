@@ -44,10 +44,9 @@ def standardize_entity_names(
         TypeError: If Series is not object/string dtype or mapping is not dict
 
     Example:
-        >>> s = pd.Series(['ACME Inc', 'acme incorporated', 'acme', 'Smith Ltd'])
-        >>> mapping = {'acme': 'ACME Corporation', 'smith': 'Smith Group'}
-        >>> standardize_entity_names(s, mapping).unique()
-        array(['ACME Corporation', 'Smith Group'], dtype=object)
+        >>> s = pd.Series(['ACME Inc', 'acme inc', 'Smith Ltd'])
+        >>> standardize_entity_names(s, {'acme inc': 'ACME Corporation'}).tolist()
+        ['ACME Corporation', 'ACME Corporation', 'Smith Ltd']
     """
     require_text(s)
     if not isinstance(mapping, dict):
@@ -56,14 +55,9 @@ def standardize_entity_names(
     s = text_keeping_missing(s).str.strip()
 
     if case_insensitive:
-        # Create case-insensitive mapping
-        s_lower = s.str.lower()
+        # Compare in lower case, but return unmapped values exactly as they were.
         mapping_lower = {k.lower(): v for k, v in mapping.items()}
-        s = s_lower.map(lambda x: mapping_lower.get(x, x))
-        # Restore original case for unmapped values
-        unmapped = s_lower.isin(mapping_lower.values()).apply(lambda x: not x)
-        original_vals = s.where(~unmapped)
-        s = s.where(unmapped, original_vals)
+        s = s.map(lambda x: mapping_lower.get(x.lower(), x) if isinstance(x, str) else x)
     else:
         s = s.map(lambda x: mapping.get(x, x))
 

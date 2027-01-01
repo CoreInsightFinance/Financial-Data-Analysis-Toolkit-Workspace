@@ -109,10 +109,9 @@ def standardize_text_values(
     s = text_keeping_missing(s)
 
     if case_insensitive:
-        # Create case-insensitive mapping
-        s_lower = s.str.lower()
+        # Compare in lower case, but return unmapped values exactly as they were.
         mapping_lower = {k.lower(): v for k, v in mapping.items()}
-        s = s_lower.map(lambda x: mapping_lower.get(x, x))
+        s = s.map(lambda x: mapping_lower.get(x.lower(), x) if isinstance(x, str) else x)
     else:
         s = s.map(lambda x: mapping.get(x, x))
 

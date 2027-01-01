@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `clean_text_column()`, `standardize_text_values()`, `clean_categorical_column()`,
   `standardize_entity_names()`, `normalize_reference_codes()`, `strip_legal_suffixes()`,
   `limit_cardinality()`, `rare_category_handler()` and `validate_category_set()`
+- `standardize_entity_names()` and `standardize_text_values()` now keep the original case
+  of values that are not in the mapping, instead of putting them in lower case
 
 ### Changed
 - With pandas 2, the text cleaning functions now leave missing values missing instead of

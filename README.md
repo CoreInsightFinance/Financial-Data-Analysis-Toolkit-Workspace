@@ -12,7 +12,7 @@ This project was motivated by the amount of time finance work loses to preparing
 
 **Why it matters:** Financial data is only useful if the person using it can show what changed between the source file and the analysis. The reconciliation and snapshot functions exist to answer that question with totals and row counts, not assertion.
 
-**Basis and limitations:** The behaviour described in this document is based on version 0.5.0, with all 78 repository tests passing on pandas 2.0.3, 2.3.3 and 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations). The package is classified as Beta.
+**Basis and limitations:** The behaviour described in this document is based on version 0.5.0, with all 84 repository tests passing on pandas 2.0.3, 2.3.3 and 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations). The package is classified as Beta.
 
 ## Package at a glance
 
@@ -281,7 +281,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The suite contains 78 tests in five files: `test_core_cleaning.py` for the cleaning functions, `test_finance_parsing.py` for amount parsing and the finance pipeline, `test_text_functions.py` for text, percentage and category functions, `test_info.py` for the reference table, and `test_smoke_imports.py` for package imports. All 78 pass on pandas 2.0.3, 2.3.3 and 3.1.2. The tests currently emit deprecation warnings from pandas about the `inplace` argument, which do not affect results.
+The suite contains 84 tests in five files: `test_core_cleaning.py` for the cleaning functions, `test_finance_parsing.py` for amount parsing and the finance pipeline, `test_text_functions.py` for text, percentage and category functions, `test_info.py` for the reference table, and `test_smoke_imports.py` for package imports. All 84 pass on pandas 2.0.3, 2.3.3 and 3.1.2. The tests currently emit deprecation warnings from pandas about the `inplace` argument, which do not affect results.
 
 The tests do not yet cover the validation or input and output modules, and cover only part of the finance and pipeline modules. The limitations below were found in code paths the tests do not reach.
 
