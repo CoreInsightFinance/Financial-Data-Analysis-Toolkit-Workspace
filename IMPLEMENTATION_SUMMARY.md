@@ -26,9 +26,9 @@ Fundamental data cleaning operations.
 | `missing.py` | `coerce_empty_to_nan`, `fill_missing` | Missing value handling |
 | `outliers.py` | `detect_outliers_iqr`, `remove_outliers_iqr`, `remove_outliers_zscore`, `flag_outliers`, `cap_outliers`, `winsorize_outliers` | Outlier detection & handling |
 | `text.py` | `clean_text_column`, `standardize_text_values`, `clean_categorical_column` | Text normalization |
-| `rows.py` | 9 missing, structural, conditional, date, and numeric row filters | Row cleaning |
+| `rows.py` | 13 missing, structural, header layout, conditional, date, and numeric row filters | Row cleaning |
 
-**Total: 40 functions**
+**Total: 44 functions**
 
 ---
 
@@ -123,7 +123,7 @@ The logging module contains 2 infrastructure classes and 3 helper functions, whi
 
 | Module | Count |
 |--------|-------|
-| Core | 40 |
+| Core | 44 |
 | Features | 7 |
 | Finance | 11 |
 | IO | 5 |
@@ -131,7 +131,7 @@ The logging module contains 2 infrastructure classes and 3 helper functions, whi
 | Pipelines | 2 |
 | Reporting | 10 |
 | Utilities | 3 |
-| **TOTAL** | **87** |
+| **TOTAL** | **91** |
 
 ---
 
@@ -329,7 +329,7 @@ fda_toolkit/
 │   ├── missing.py              #  2 functions
 │   ├── outliers.py             #  6 functions
 │   ├── text.py                 #  3 functions
-│   └── rows.py                 #  9 functions
+│   └── rows.py                 # 13 functions
 ├── features/
 │   ├── categorical.py          #  3 functions
 │   └── datetime.py             #  4 functions
@@ -360,7 +360,7 @@ fda_toolkit/
 
 ## Summary
 
-- **87 production-ready functions**
+- **91 production-ready functions**
 - **8 cohesive modules**
 - **Professional pandas-like API**
 - **Dynamic function discovery**

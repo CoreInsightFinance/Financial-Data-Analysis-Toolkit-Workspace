@@ -49,5 +49,6 @@ src/fda_toolkit/validation/ranges.py
 src/fda_toolkit/validation/registry.py
 src/fda_toolkit/validation/schema.py
 tests/test_core_cleaning.py
+tests/test_finance_parsing.py
 tests/test_info.py
 tests/test_smoke_imports.py

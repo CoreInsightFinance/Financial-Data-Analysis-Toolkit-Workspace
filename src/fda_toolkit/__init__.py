@@ -1,6 +1,6 @@
 """Top level imports for common FDA workflows."""
 
-__version__ = "0.4.2"
+__version__ = "0.5.0"
 
 # Core functions
 from fda_toolkit.core.columns import (

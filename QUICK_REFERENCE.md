@@ -165,7 +165,7 @@ ftk.export_validation_report(report_dict, 'validation.json')
 
 | Level | Count | Purpose |
 |-------|-------|---------|
-| **core** | 40 | Column and row cleaning, types, duplicates, missing values, and outliers |
+| **core** | 44 | Column and row cleaning, types, duplicates, missing values, and outliers |
 | **features** | 7 | Date and categorical feature engineering |
 | **finance** | 11 | Currency parsing, entities, and financial rules |
 | **validation** | 9 | Schema, ranges, and integrity checks |
@@ -173,7 +173,7 @@ ftk.export_validation_report(report_dict, 'validation.json')
 | **input_output** | 5 | Safe reading and writing |
 | **pipelines** | 2 | Ready-made cleaning workflows |
 | **utils** | 3 | Memory optimization and data security |
-| **Total registered functions** | **87** | Complete public function registry |
+| **Total registered functions** | **91** | Complete public function registry |
 
 ---
 

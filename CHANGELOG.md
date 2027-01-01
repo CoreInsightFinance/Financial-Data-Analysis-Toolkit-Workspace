@@ -5,7 +5,7 @@ All notable changes to the FDA Toolkit project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.5.0] - 2027-01-01
 
 ### Added
 - `promote_header_row()` for turning a row inside the data into the column headers
@@ -13,11 +13,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `combine_header_rows()` for joining stacked header rows into one header
 - `fill_down_labels()` for repeating labels down merged or grouped rows
 - `cut_rows_after()` for dropping footnotes from a marker such as "Notes" downwards
+- Currency symbol, thousands and decimal options on `clean_accounting_negative()`
+- Tests for amount parsing and the finance pipeline
 
 ### Fixed
 - `fill_missing()` no longer fails with pandas 3 for the `ffill` and `bfill` strategies
 - `coerce_empty_to_nan()` now converts placeholders in pandas 3 text columns
 - `clean_column_headers(lowercase=False)` no longer removes capital letters
+- `parse_currency()` and `quick_clean_finance(currency_cols=...)` now work with pandas 3
+- `parse_currency()` now reads bracketed amounts as negative instead of missing
+- `clean_accounting_negative()` now reads thousands separators and currency symbols,
+  such as `(1,250.50)`, instead of returning a missing value
+
+### Known issues
+- Ten other text functions still reject pandas 3 text columns; they are listed in the README
 
 ## [0.4.2] - 2026-12-24
 
