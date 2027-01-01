@@ -1,6 +1,6 @@
 # FDA Toolkit function reference
 
-FDA Toolkit 0.4.2 provides 87 registered functions across eight levels. Import
+FDA Toolkit 0.5.0 provides 91 registered functions across eight levels. Import
 the package as `fda` for top-level access, or import `core` to group cleaning
 operations together.
 
@@ -71,6 +71,10 @@ Thresholds are proportions from `0` to `1`. For example, `0.90` means 90%.
 | `drop_sparse_rows()` | `threshold` | Remove rows at or above a missing-value proportion. |
 | `drop_missing_required()` | `columns`, `how` | Remove rows missing required fields. |
 | `filter_rows()` | `condition`, `keep` | Filter using a Boolean Series or callable. |
+| `promote_header_row()` | `row`, `search_rows` | Turn a row inside the data into the column headers. |
+| `combine_header_rows()` | `first_row`, `n_rows`, `separator`, `fill_groups` | Join stacked header rows into one header. |
+| `fill_down_labels()` | `columns` | Repeat labels down merged or grouped rows. |
+| `cut_rows_after()` | `markers`, `columns` | Drop a marker row such as Notes and everything below it. |
 | `remove_repeated_headers()` | `copy` | Remove headers repeated inside imported data. |
 | `remove_summary_rows()` | `labels`, `columns` | Remove Total, Subtotal, and similar spreadsheet rows. |
 | `trim_leading_trailing_rows()` | `copy` | Remove blank rows surrounding the dataset. |

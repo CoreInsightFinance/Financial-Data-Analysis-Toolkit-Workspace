@@ -55,6 +55,7 @@ fda_toolkit/
 │   ├── rows.py
 │   │   ├── drop_empty_rows(), drop_sparse_rows(), drop_missing_required()
 │   │   ├── filter_rows(), filter_by_date_range(), filter_by_value_range()
+│   │   ├── promote_header_row(), combine_header_rows(), fill_down_labels(), cut_rows_after()
 │   │   └── remove_repeated_headers(), remove_summary_rows(), trim_leading_trailing_rows()
 │   │
 │   └── registry.py (Submodule registry - if needed)
@@ -182,10 +183,10 @@ fda_toolkit/
 
 | Category | Count |
 |----------|-------|
-| **Functions** | 87 |
+| **Functions** | 91 |
 | **Modules** | 8 |
 | **Python files** | 43 |
-| **Decorators** | 87 registered public functions |
+| **Decorators** | 91 registered public functions |
 | **Docstrings** | Comprehensive coverage for registered public functions |
 | **Type Hints** | Complete coverage for registered public functions |
 
@@ -282,7 +283,7 @@ project/
 
 ## Implementation Checklist
 
-- [x] Core module (40 functions)
+- [x] Core module (44 functions)
 - [x] Features module (7 functions)
 - [x] Finance module (11 functions)
 - [x] IO module (5 functions)
@@ -305,7 +306,7 @@ project/
 
 ## Usage
 
-All 87 functions are:
+All 91 functions are:
 - Fully implemented
 - Type-hinted
 - Documented with examples

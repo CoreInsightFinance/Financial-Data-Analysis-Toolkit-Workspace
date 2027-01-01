@@ -73,7 +73,7 @@ def clean_column_headers(
     cols = cols.str.replace(r"\s+", replace_spaces_with, regex=True)
 
     if remove_non_alnum:
-        pattern = rf"[^a-z0-9_{replace_spaces_with}]"
+        pattern = rf"[^A-Za-z0-9_{replace_spaces_with}]"
         cols = cols.str.replace(pattern, "", regex=True)
 
     pattern_dup = rf"{replace_spaces_with}+"

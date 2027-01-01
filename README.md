@@ -6,23 +6,23 @@ This project was motivated by the amount of time finance work loses to preparing
 
 > **How can the routine preparation of financial data be made repeatable, checkable and auditable, so that the cleaned dataset can be reconciled back to its source?**
 
-**What the toolkit provides:** 87 registered functions across eight levels, covering column and row cleaning, type conversion, duplicates, outliers, finance specific parsing and rules, validation, profiling, snapshot comparison, safe file input and output, and two ready made cleaning pipelines. Version 0.4.2 is published on the [Python Package Index](https://pypi.org/project/fda-toolkit/).
+**What the toolkit provides:** 91 registered functions across eight levels, covering column and row cleaning, type conversion, duplicates, outliers, finance specific parsing and rules, validation, profiling, snapshot comparison, safe file input and output, and two ready made cleaning pipelines. Version 0.5.0 is published on the [Python Package Index](https://pypi.org/project/fda-toolkit/).
 
 **How I built it:** Each function is a small, typed operation on a pandas `DataFrame` or `Series` that returns a new object by default. Functions register themselves in a central registry, which is how `info()` produces a live function reference. Most functions also write an event to an in memory audit log so that a cleaning run can be reviewed afterwards.
 
 **Why it matters:** Financial data is only useful if the person using it can show what changed between the source file and the analysis. The reconciliation and snapshot functions exist to answer that question with totals and row counts, not assertion.
 
-**Basis and limitations:** The behaviour described in this document was checked by running the code against pandas 2.3.3 on Python 3.13, with the 16 repository tests passing. Several limitations were found during that check and are listed under [Known limitations](#known-limitations), including a compatibility problem with pandas 3. The package is classified as Beta.
+**Basis and limitations:** The behaviour described in this document is based on version 0.5.0, with all 38 repository tests passing on pandas 2.3.3 and pandas 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations), including ten text functions that do not yet work with pandas 3. The package is classified as Beta.
 
 ## Package at a glance
 
-![Overview of the Financial Data Analysis Toolkit showing raw financial data passing through the processing engine to clean, controlled output, the eight functional levels around the fda_toolkit package, and a before and after data cleaning example](assets/fda-toolkit-overview.png)
+![Overview of the Financial Data Analysis Toolkit showing raw financial data passing through the processing engine to clean, controlled output, the eight functional levels around the fda_toolkit package, and a before and after data cleaning example](https://raw.githubusercontent.com/CoreInsightFinance/Financial-Data-Analysis-Toolkit-Workspace/main/assets/fda-toolkit-overview.png)
 
 The diagram shows the flow from a raw export, through the processing steps, to analysis ready output with an audit trail, and how the eight levels sit around the package. The table gives the size and purpose of each level.
 
 | Level | Functions | Purpose |
 | --- | ---: | --- |
-| `core` | 40 | Column and row cleaning, type conversion, duplicates, missing values, outliers and text |
+| `core` | 44 | Column and row cleaning, type conversion, duplicates, missing values, outliers and text |
 | `features` | 7 | Date, fiscal calendar, lag and categorical feature engineering |
 | `finance` | 11 | Currency and percentage parsing, entity names, sign conventions and entry balance checks |
 | `validation` | 9 | Schema, range, key, referential integrity, time continuity and reconciliation checks |
@@ -30,9 +30,9 @@ The diagram shows the flow from a raw export, through the processing steps, to a
 | `input_output` | 5 | Safe reading of comma separated value and Excel files, chunked processing, parquet and report export |
 | `pipelines` | 2 | `quick_clean()` and `quick_clean_finance()` |
 | `utils` | 3 | Identifier masking, identifier hashing and memory optimisation |
-| **Total** | **87** | |
+| **Total** | **91** | |
 
-The audit logging helpers (`AuditLog`, `audit_log`, `get_global_audit_log`, `reset_audit_log`) sit in `fda_toolkit.utils.logging` and are not counted in the 87 registered functions.
+The audit logging helpers (`AuditLog`, `audit_log`, `get_global_audit_log`, `reset_audit_log`) sit in `fda_toolkit.utils.logging` and are not counted in the 91 registered functions.
 
 ## Installation
 
@@ -51,7 +51,7 @@ pip install -e ".[dev]"
 | Requirement | Version | Notes |
 | --- | --- | --- |
 | Python | 3.10 or later | Declared in `pyproject.toml`; classifiers list 3.10, 3.11 and 3.12 |
-| pandas | 2.0 or later | Use a 2.x release for now; see [Known limitations](#known-limitations) |
+| pandas | 2.0 or later | Use a 2.x release if you need the text functions listed in [Known limitations](#known-limitations) |
 | numpy | 1.24 or later | |
 | jinja2 | 3.1 or later | Required for the styled table returned by `info()` |
 | pyarrow | Optional | Required only by `export_parquet()` |
@@ -65,7 +65,7 @@ pip install --upgrade fda-toolkit
 
 ```python
 import fda_toolkit as ftk
-print(ftk.__version__)  # 0.4.2
+print(ftk.__version__)  # 0.5.0
 ```
 
 ## Quick start
@@ -131,7 +131,8 @@ src/fda_toolkit/
     io/                  readers, writers
     pipelines/           quick_clean
     utils/               logging, security, types
-tests/                   test_core_cleaning.py, test_info.py, test_smoke_imports.py
+tests/                   test_core_cleaning.py, test_finance_parsing.py, test_info.py,
+                         test_smoke_imports.py
 examples/                01_quick_check.py
 docs/                    function_reference.md
 ```
@@ -160,11 +161,13 @@ Functions can be called from the top level (`ftk.parse_currency`) or from their 
 
 ## Function overview
 
-![Modular architecture of the fda_toolkit package showing the eight functional levels with their function counts, the central function registry of 87 registered functions, and the info function with the audit log](assets/fda-toolkit-modular-architecture.png)
+![Modular architecture of the fda_toolkit package showing the eight functional levels with their function counts, the central function registry of 87 registered functions, and the info function with the audit log](https://raw.githubusercontent.com/CoreInsightFinance/Financial-Data-Analysis-Toolkit-Workspace/main/assets/fda-toolkit-modular-architecture.png)
+
+The diagram was drawn for version 0.4.2. Version 0.5.0 adds four functions to `core`, which brings that level to 44 and the total to 91.
 
 The table under [Package at a glance](#package-at-a-glance) gives the size of each level. This section describes what each level is for and names a few representative functions. The complete, always current list, with a one line description of every function, is available from `ftk.info()`.
 
-- **core:** The foundation for tidying a raw extract. Column functions such as `clean_column_headers()`, `rename_columns()` and `drop_empty_columns()` fix structure. Row functions such as `remove_repeated_headers()`, `remove_summary_rows()` and `filter_by_date_range()` deal with the leftovers of spreadsheet exports. The level also covers type conversion (`convert_date_columns()`), duplicates (`deduplicate_by_priority()`), missing values, outliers and text standardisation.
+- **core:** The foundation for tidying a raw extract. Column functions such as `clean_column_headers()`, `rename_columns()` and `drop_empty_columns()` fix structure. Row functions such as `remove_repeated_headers()`, `remove_summary_rows()` and `filter_by_date_range()` deal with the leftovers of spreadsheet exports, and four layout functions rebuild report style workbooks (see [Cleaning a report style Excel file](#cleaning-a-report-style-excel-file)). The level also covers type conversion (`convert_date_columns()`), duplicates (`deduplicate_by_priority()`), missing values, outliers and text standardisation.
 - **features:** Prepares data for modelling and period analysis: date parts, period keys, a fiscal calendar (`create_fiscal_calendar_features()`), lag columns and controls on category counts.
 - **finance:** Domain logic that general purpose cleaning libraries leave out. It parses currency and percentages, standardises vendor names and reference codes, and applies accounting rules such as sign conventions (`validate_sign_conventions()`) and debit and credit balance checks.
 - **validation:** Control checks that either raise an error or return the offending rows: required fields, allowed categories, value ranges, primary keys, referential integrity, time continuity and `reconciliation_check()` for totals before and after a transformation.
@@ -174,6 +177,36 @@ The table under [Package at a glance](#package-at-a-glance) gives the size of ea
 - **utils:** Masks or hashes sensitive identifiers before data is shared, and reduces memory use by downcasting numeric types.
 
 ## Worked patterns
+
+### Cleaning a report style Excel file
+
+Management reports often have a title row, two stacked header rows, merged department cells and notes at the bottom. Load the sheet with `header=None` so that no row is lost, then rebuild the table.
+
+```python
+raw = pd.DataFrame([
+    ["Month end report", None, None, None],
+    ["Department", "Account", "January", None],
+    [None, None, "Budget", "Actual"],
+    ["Finance", "Payroll", 100, 90],
+    [None, "Software", 20, 25],
+    ["Notes", None, None, None],
+    ["Unaudited figures", None, None, None],
+])  # the same shape as pd.read_excel("report.xlsx", header=None)
+
+report = ftk.combine_header_rows(raw, first_row=1)    # joins the two header rows
+report = ftk.cut_rows_after(report)                   # drops "Notes" and below
+report = ftk.fill_down_labels(report, "Department")   # repeats merged labels
+```
+
+```text
+  Department   Account  January_Budget  January_Actual
+0    Finance   Payroll           100.0            90.0
+1    Finance  Software            20.0            25.0
+```
+
+Where the report has a single header row, use `promote_header_row()` instead of `combine_header_rows()`. It finds the fullest of the first 20 rows, or takes the position from `row`.
+
+Remove blank and total rows before `fill_down_labels()`, otherwise they also take the label above them.
 
 ### Controlling a transformation with reconciliation
 
@@ -248,19 +281,17 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The suite contains 16 tests in three files: `test_core_cleaning.py` for the cleaning functions, `test_info.py` for the reference table, and `test_smoke_imports.py` for package imports. All 16 pass on pandas 2.3.3. The tests currently emit deprecation warnings from pandas about the `inplace` argument, which do not affect results.
+The suite contains 38 tests in four files: `test_core_cleaning.py` for the cleaning functions, `test_finance_parsing.py` for amount parsing and the finance pipeline, `test_info.py` for the reference table, and `test_smoke_imports.py` for package imports. All 38 pass on pandas 2.3.3 and pandas 3.1.2. The tests currently emit deprecation warnings from pandas about the `inplace` argument, which do not affect results.
 
-The tests do not yet cover the finance, validation, pipeline or input and output modules. The limitations below were found in code paths the tests do not reach.
+The tests do not yet cover the validation or input and output modules, and cover only part of the finance and pipeline modules. The limitations below were found in code paths the tests do not reach.
 
 ## Known limitations
 
-These were found while checking this document against the code. They describe the package as it stands at version 0.4.2.
+These were found while checking this document against the code. They describe the package as it stands at version 0.5.0.
 
 | Area | Behaviour | Workaround |
 | --- | --- | --- |
-| pandas 3 | `parse_currency()` rejects pandas 3 string columns because it checks for the `object` dtype. `quick_clean_finance()` fails when `currency_cols` is used. The package declares `pandas>=2.0` with no upper bound, so a fresh installation can pick up pandas 3. | Install `pandas<3` |
-| Bracketed currency | `parse_currency()` does not read brackets, so `(200)` becomes a missing value. | Use `clean_accounting_negative()` on that column |
-| Accounting negatives | `clean_accounting_negative()` returns a missing value for numbers containing thousands separators, such as `1,000` or `(1,250.50)`, and for values with a currency symbol. | Remove symbols and separators first, or use `clean_numeric_column()` |
+| pandas 3 | Ten functions reject pandas 3 text columns because they check for the `object` dtype: `parse_percentage()`, `clean_text_column()`, `standardize_text_values()`, `clean_categorical_column()`, `standardize_entity_names()`, `normalize_reference_codes()`, `strip_legal_suffixes()`, `limit_cardinality()`, `rare_category_handler()` and `validate_category_set()`. `optimize_dtypes()` runs but leaves text columns unchanged. | Convert the column first with `.astype("object")`, or install `pandas<3` |
 | Balanced entries | `check_balanced_entries()` raises an error when `group_cols` is supplied. The row level check works. | Group the data yourself and call the function on each group |
 | Primary key in pipeline | `quick_clean_finance()` logs a failed primary key check to the audit log instead of raising, although its docstring says it raises. | Call `assert_primary_key()` directly after the pipeline |
 | Encoding detection | `read_csv_safely()` passes `encoding` straight to pandas, so no automatic detection takes place. | Supply `encoding="latin-1"` or similar for non UTF-8 files |
@@ -272,7 +303,7 @@ These were found while checking this document against the code. They describe th
 
 | Resource | Contents |
 | --- | --- |
-| [Changelog](CHANGELOG.md) | Release history from 0.2.8 to 0.4.2 |
+| [Changelog](CHANGELOG.md) | Release history from 0.2.8 to 0.5.0 |
 | [Quick reference](QUICK_REFERENCE.md) | Short usage patterns |
 | [Examples](examples/) | Example scripts |
 | `ftk.info()` | The authoritative, always current function list |
