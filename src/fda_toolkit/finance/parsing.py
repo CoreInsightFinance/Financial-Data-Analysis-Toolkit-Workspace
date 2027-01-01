@@ -14,6 +14,7 @@ import re
 
 from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
+from fda_toolkit.utils.types import require_text, text_keeping_missing
 
 
 def _amounts_to_numeric(
@@ -70,9 +71,7 @@ def parse_currency(
         >>> parse_currency(s).tolist()
         [1234.56, -5678.9]
     """
-    # pandas 3 stores text as a string type rather than object, so accept both.
-    if not (pd.api.types.is_object_dtype(s) or pd.api.types.is_string_dtype(s)):
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
     s = _amounts_to_numeric(s, currency_symbols, thousands, decimal)
 
@@ -111,13 +110,12 @@ def parse_percentage(
         >>> parse_percentage(s).tolist()
         [0.255, 0.255, 0.12]
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
-    s = s.copy().astype(str).str.strip()
+    s = text_keeping_missing(s).str.strip()
 
     # Identify which values have % sign
-    has_percent = s.str.contains("%", regex=False)
+    has_percent = s.str.contains("%", regex=False, na=False).astype(bool)
 
     # Remove % sign
     s = s.str.replace("%", "", regex=False)

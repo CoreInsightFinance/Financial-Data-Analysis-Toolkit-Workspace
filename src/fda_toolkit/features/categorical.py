@@ -13,6 +13,7 @@ import pandas as pd
 
 from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
+from fda_toolkit.utils.types import require_text
 
 
 @register_function(
@@ -48,8 +49,7 @@ def limit_cardinality(
         >>> limit_cardinality(s, top_n=3).nunique()
         4
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
     if top_n < 1:
         raise ValueError("top_n must be at least 1")
 
@@ -95,8 +95,7 @@ def rare_category_handler(
         A       20
         Other    8
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
     if min_count < 1:
         raise ValueError("min_count must be at least 1")
 

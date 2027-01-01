@@ -5,6 +5,18 @@ All notable changes to the FDA Toolkit project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Ten text functions now accept pandas 3 text columns: `parse_percentage()`,
+  `clean_text_column()`, `standardize_text_values()`, `clean_categorical_column()`,
+  `standardize_entity_names()`, `normalize_reference_codes()`, `strip_legal_suffixes()`,
+  `limit_cardinality()`, `rare_category_handler()` and `validate_category_set()`
+
+### Changed
+- With pandas 2, the text cleaning functions now leave missing values missing instead of
+  turning them into the text "nan", which matches the pandas 3 result
+
 ## [0.5.0] - 2027-01-01
 
 ### Added

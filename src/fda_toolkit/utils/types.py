@@ -16,6 +16,24 @@ from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
 
 
+def require_text(s: pd.Series) -> None:
+    """Raise TypeError unless the Series holds text.
+
+    pandas 3 stores text as a string type rather than object, so accept both.
+    """
+    if not (pd.api.types.is_object_dtype(s) or pd.api.types.is_string_dtype(s)):
+        raise TypeError("Series must be object/string dtype")
+
+
+def text_keeping_missing(s: pd.Series) -> pd.Series:
+    """Convert values to text while leaving missing values missing.
+
+    pandas 2 would otherwise turn a missing value into the word "nan", which then
+    counts as a real supplier or category.
+    """
+    return s.astype(str).where(s.notna())
+
+
 @register_function(
     name="optimize_dtypes",
     category="Utilities",

@@ -12,7 +12,7 @@ This project was motivated by the amount of time finance work loses to preparing
 
 **Why it matters:** Financial data is only useful if the person using it can show what changed between the source file and the analysis. The reconciliation and snapshot functions exist to answer that question with totals and row counts, not assertion.
 
-**Basis and limitations:** The behaviour described in this document is based on version 0.5.0, with all 38 repository tests passing on pandas 2.3.3 and pandas 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations), including ten text functions that do not yet work with pandas 3. The package is classified as Beta.
+**Basis and limitations:** The behaviour described in this document is based on version 0.5.0, with all 78 repository tests passing on pandas 2.0.3, 2.3.3 and 3.1.2. Limitations found while checking the code are listed under [Known limitations](#known-limitations). The package is classified as Beta.
 
 ## Package at a glance
 
@@ -51,7 +51,7 @@ pip install -e ".[dev]"
 | Requirement | Version | Notes |
 | --- | --- | --- |
 | Python | 3.10 or later | Declared in `pyproject.toml`; classifiers list 3.10, 3.11 and 3.12 |
-| pandas | 2.0 or later | Use a 2.x release if you need the text functions listed in [Known limitations](#known-limitations) |
+| pandas | 2.0 or later | With version 0.5.0 and pandas 3, see [Known limitations](#known-limitations) |
 | numpy | 1.24 or later | |
 | jinja2 | 3.1 or later | Required for the styled table returned by `info()` |
 | pyarrow | Optional | Required only by `export_parquet()` |
@@ -132,7 +132,7 @@ src/fda_toolkit/
     pipelines/           quick_clean
     utils/               logging, security, types
 tests/                   test_core_cleaning.py, test_finance_parsing.py, test_info.py,
-                         test_smoke_imports.py
+                         test_smoke_imports.py, test_text_functions.py
 examples/                01_quick_check.py
 docs/                    function_reference.md
 ```
@@ -281,7 +281,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-The suite contains 38 tests in four files: `test_core_cleaning.py` for the cleaning functions, `test_finance_parsing.py` for amount parsing and the finance pipeline, `test_info.py` for the reference table, and `test_smoke_imports.py` for package imports. All 38 pass on pandas 2.3.3 and pandas 3.1.2. The tests currently emit deprecation warnings from pandas about the `inplace` argument, which do not affect results.
+The suite contains 78 tests in five files: `test_core_cleaning.py` for the cleaning functions, `test_finance_parsing.py` for amount parsing and the finance pipeline, `test_text_functions.py` for text, percentage and category functions, `test_info.py` for the reference table, and `test_smoke_imports.py` for package imports. All 78 pass on pandas 2.0.3, 2.3.3 and 3.1.2. The tests currently emit deprecation warnings from pandas about the `inplace` argument, which do not affect results.
 
 The tests do not yet cover the validation or input and output modules, and cover only part of the finance and pipeline modules. The limitations below were found in code paths the tests do not reach.
 
@@ -291,7 +291,7 @@ These were found while checking this document against the code. They describe th
 
 | Area | Behaviour | Workaround |
 | --- | --- | --- |
-| pandas 3 | Ten functions reject pandas 3 text columns because they check for the `object` dtype: `parse_percentage()`, `clean_text_column()`, `standardize_text_values()`, `clean_categorical_column()`, `standardize_entity_names()`, `normalize_reference_codes()`, `strip_legal_suffixes()`, `limit_cardinality()`, `rare_category_handler()` and `validate_category_set()`. `optimize_dtypes()` runs but leaves text columns unchanged. | Convert the column first with `.astype("object")`, or install `pandas<3` |
+| pandas 3 | In version 0.5.0 and earlier, ten text functions, including `parse_percentage()` and `clean_text_column()`, reject pandas 3 text columns. This is fixed in the source and will be in the next release; the [changelog](CHANGELOG.md) lists all ten. `optimize_dtypes()` runs but leaves pandas 3 text columns unchanged. | On 0.5.0, convert the column first with `.astype("object")` |
 | Balanced entries | `check_balanced_entries()` raises an error when `group_cols` is supplied. The row level check works. | Group the data yourself and call the function on each group |
 | Primary key in pipeline | `quick_clean_finance()` logs a failed primary key check to the audit log instead of raising, although its docstring says it raises. | Call `assert_primary_key()` directly after the pipeline |
 | Encoding detection | `read_csv_safely()` passes `encoding` straight to pandas, so no automatic detection takes place. | Supply `encoding="latin-1"` or similar for non UTF-8 files |

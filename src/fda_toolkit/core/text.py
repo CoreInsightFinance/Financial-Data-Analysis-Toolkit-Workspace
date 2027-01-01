@@ -13,6 +13,7 @@ import pandas as pd
 
 from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
+from fda_toolkit.utils.types import require_text, text_keeping_missing
 
 
 @register_function(
@@ -49,10 +50,9 @@ def clean_text_column(
         >>> clean_text_column(s, strip=True, normalize_whitespace=True).tolist()
         ['HELLO WORLD', 'test']
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
-    s = s.copy().astype(str)
+    s = text_keeping_missing(s)
 
     if strip:
         s = s.str.strip()
@@ -102,12 +102,11 @@ def standardize_text_values(
         2    N
         3    N
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
     if not isinstance(mapping, dict):
         raise TypeError("Mapping must be a dictionary")
 
-    s = s.copy().astype(str)
+    s = text_keeping_missing(s)
 
     if case_insensitive:
         # Create case-insensitive mapping
@@ -155,10 +154,9 @@ def clean_categorical_column(
         >>> clean_categorical_column(s).unique()
         array(['category a'], dtype=object)
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
-    s = s.copy().astype(str)
+    s = text_keeping_missing(s)
 
     if strip:
         s = s.str.strip()

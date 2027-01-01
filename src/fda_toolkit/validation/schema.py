@@ -13,6 +13,7 @@ import pandas as pd
 
 from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
+from fda_toolkit.utils.types import require_text, text_keeping_missing
 
 
 @register_function(
@@ -144,10 +145,9 @@ def validate_category_set(
         >>> validate_category_set(s, ['A', 'B']).sum()
         2
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
-    s_check = s.copy().astype(str)
+    s_check = text_keeping_missing(s)
 
     if case_insensitive:
         s_check = s_check.str.lower()

@@ -13,6 +13,7 @@ import pandas as pd
 
 from fda_toolkit.utils.logging import audit_log
 from fda_toolkit.registry import register_function
+from fda_toolkit.utils.types import require_text, text_keeping_missing
 
 
 @register_function(
@@ -48,12 +49,11 @@ def standardize_entity_names(
         >>> standardize_entity_names(s, mapping).unique()
         array(['ACME Corporation', 'Smith Group'], dtype=object)
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
     if not isinstance(mapping, dict):
         raise TypeError("Mapping must be a dictionary")
 
-    s = s.copy().astype(str).str.strip()
+    s = text_keeping_missing(s).str.strip()
 
     if case_insensitive:
         # Create case-insensitive mapping
@@ -101,10 +101,9 @@ def strip_legal_suffixes(
         >>> strip_legal_suffixes(s).tolist()
         ['ACME', 'Smith & Co', 'Jones']
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
-    s = s.copy().astype(str).str.strip()
+    s = text_keeping_missing(s).str.strip()
 
     for suffix in suffixes:
         # Remove suffix at end (case-insensitive)
@@ -149,10 +148,9 @@ def normalize_reference_codes(
         >>> normalize_reference_codes(s).unique()
         array(['INV2024001', 'INV2024002', 'INV2024003'], dtype=object)
     """
-    if s.dtype != "object":
-        raise TypeError("Series must be object/string dtype")
+    require_text(s)
 
-    s = s.copy().astype(str).str.strip()
+    s = text_keeping_missing(s).str.strip()
 
     if keep_alnum_only:
         s = s.str.replace(r"[^a-zA-Z0-9]", "", regex=True)
